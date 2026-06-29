@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}{{ exercise.title }} - Python Practice Platform{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('exercises_list') }}">Exercises</a></li>
+                <li class="breadcrumb-item active">{{ exercise.title }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card border-0 shadow">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">{{ exercise.title }}</h4>
+                <div>
+                    <span class="badge bg-{% if exercise.difficulty == 'easy' %}success{% elif exercise.difficulty == 'medium' %}warning{% else %}danger{% endif %}">
+                        {{ exercise.difficulty.title() }}
+                    </span>
+                    <span class="badge bg-secondary">{{ exercise.category.title() }}</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h5>Description</h5>
+                <p class="card-text">{{ exercise.description }}</p>
+                
+                {% if exercise.hint %}
+                <div class="mt-3">
+                    <button class="btn btn-outline-info" type="button" data-bs-toggle="collapse" data-bs-target="#hintCollapse">
+                        <i class="fas fa-lightbulb"></i> Show Hint
+                    </button>
+                    <div class="collapse mt-2" id="hintCollapse">
+                        <div class="card card-body bg-light">
+                            {{ exercise.hint }}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if progress %}
+                <div class="mt-3">
+                    <h6>Your Progress</h6>
+                    <div class="progress mb-2">
+                        <div class="progress-bar bg-{% if progress.completed %}success{% else %}warning{% endif %}" 
+                             style="width: {{ progress.best_score }}%">
+                            {{ "%.1f"|format(progress.best_score) }}%
+                        </div>
+                    </div>
+                    <small class="text-muted">
+                        {% if progress.completed %}
+                            <i class="fas fa-check-circle text-success"></i> Completed
+                        {% else %}
+                            <i class="fas fa-clock text-warning"></i> {{ progress.attempts }} attempts
+                        {% endif %}
+                    </small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card border-0 shadow">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-code"></i> Code Editor
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <textarea id="codeEditor" class="form-control border-0" rows="15" style="font-family: 'Courier New', monospace;">{{ exercise.starter_code }}</textarea>
+            </div>
+            <div class="card-footer bg-light">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <button type="button" class="btn btn-outline-primary w-100" onclick="runCode()">
+                            <i class="fas fa-play"></i> Run Code
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button type="button" class="btn btn-success w-100" onclick="submitCode()">
+                            <i class="fas fa-check"></i> Submit
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Output Panel -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-terminal"></i> Output
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="output" class="bg-dark text-light p-3 rounded" style="min-height: 150px; font-family: 'Courier New', monospace;">
+                    <div class="text-muted">Click "Run Code" to see output here...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Solution Panel (Hidden by default) -->
+{% if exercise.solution %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow">
+            <div class="card-header">
+                <button class="btn btn-outline-warning" type="button" data-bs-toggle="collapse" data-bs-target="#solutionCollapse">
+                    <i class="fas fa-eye"></i> Show Solution
+                </button>
+            </div>
+            <div class="collapse" id="solutionCollapse">
+                <div class="card-body">
+                    <pre class="bg-light p-3 rounded"><code>{{ exercise.solution }}</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+let editor;
+let exerciseId = {{ exercise.id }};
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize CodeMirror
+    editor = CodeMirror.fromTextArea(document.getElementById('codeEditor'), {
+        mode: 'python',
+        theme: 'monokai',
+        lineNumbers: true,
+        indentUnit: 4,
+        indentWithTabs: false,
+        autofocus: true,
+        extraKeys: {
+            "Ctrl-Space": "autocomplete",
+            "F11": function(cm) {
+                cm.setOption("fullScreen", !cm.getOption("fullScreen"));
+            },
+            "Esc": function(cm) {
+                if (cm.getOption("fullScreen")) cm.setOption("fullScreen", false);
+            }
+        }
+    });
+});
+
+function runCode() {
+    const code = editor.getValue();
+    const outputDiv = document.getElementById('output');
+    
+    outputDiv.innerHTML = '<div class="text-info">Running code...</div>';
+    
+    fetch('/run_code', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            code: code,
+            exercise_id: exerciseId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            let output = '';
+            if (data.output) {
+                output += '<div class="text-success">Output:</div>';
+                output += '<div>' + data.output.replace(/\n/g, '<br>') + '</div>';
+            }
+            if (data.error) {
+                output += '<div class="text-danger">Error:</div>';
+                output += '<div>' + data.error.replace(/\n/g, '<br>') + '</div>';
+            }
+            outputDiv.innerHTML = output || '<div class="text-muted">No output</div>';
+        } else {
+            outputDiv.innerHTML = '<div class="text-danger">Error: ' + data.error + '</div>';
+        }
+    })
+    .catch(error => {
+        outputDiv.innerHTML = '<div class="text-danger">Error: ' + error.message + '</div>';
+    });
+}
+
+function submitCode() {
+    const code = editor.getValue();
+    const outputDiv = document.getElementById('output');
+    
+    outputDiv.innerHTML = '<div class="text-info">Submitting code...</div>';
+    
+    fetch('/submit_code', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            code: code,
+            exercise_id: exerciseId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            let output = '';
+            if (data.is_correct) {
+                output += '<div class="text-success"><i class="fas fa-check-circle"></i> Congratulations! All tests passed!</div>';
+                output += '<div class="mt-2">Score: ' + data.passed + '/' + data.total + ' tests passed</div>';
+                output += '<div class="mt-2">Final Score: ' + data.score.toFixed(1) + '%</div>';
+            } else {
+                output += '<div class="text-warning"><i class="fas fa-exclamation-triangle"></i> Some tests failed</div>';
+                output += '<div class="mt-2">Score: ' + data.passed + '/' + data.total + ' tests passed</div>';
+                output += '<div class="mt-2">Score: ' + data.score.toFixed(1) + '%</div>';
+            }
+            outputDiv.innerHTML = output;
+            
+            // Reload page to show updated progress
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        } else {
+            outputDiv.innerHTML = '<div class="text-danger">Error: ' + data.error + '</div>';
+        }
+    })
+    .catch(error => {
+        outputDiv.innerHTML = '<div class="text-danger">Error: ' + error.message + '</div>';
+    });
+}
+</script>
+{% endblock %}

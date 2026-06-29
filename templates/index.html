@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Python Practice Platform - Learn Python Programming{% endblock %}
+
+{% block content %}
+<div class="hero-section bg-gradient-primary text-white py-5 mb-5">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-4">
+            <i class="fas fa-python text-warning"></i>
+            Python Practice Platform
+        </h1>
+        <p class="lead mb-4">
+            Master Python programming with hands-on exercises designed for college students
+        </p>
+        {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('register') }}" class="btn btn-warning btn-lg me-3">
+                <i class="fas fa-rocket"></i> Get Started
+            </a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100 border-0 shadow">
+            <div class="card-body text-center">
+                <div class="feature-icon bg-primary bg-gradient text-white rounded-3 mb-3">
+                    <i class="fas fa-code fa-2x"></i>
+                </div>
+                <h3 class="fw-bold">Interactive Coding</h3>
+                <p class="text-muted">
+                    Write and run Python code directly in your browser with our integrated code editor.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100 border-0 shadow">
+            <div class="card-body text-center">
+                <div class="feature-icon bg-success bg-gradient text-white rounded-3 mb-3">
+                    <i class="fas fa-chart-line fa-2x"></i>
+                </div>
+                <h3 class="fw-bold">Progress Tracking</h3>
+                <p class="text-muted">
+                    Track your learning progress and see your improvement over time with detailed analytics.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100 border-0 shadow">
+            <div class="card-body text-center">
+                <div class="feature-icon bg-warning bg-gradient text-white rounded-3 mb-3">
+                    <i class="fas fa-users fa-2x"></i>
+                </div>
+                <h3 class="fw-bold">Community</h3>
+                <p class="text-muted">
+                    Compete with fellow students on the leaderboard and learn together.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-lg-6 mb-4">
+        <div class="card border-0 shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-graduation-cap"></i> What You'll Learn
+                </h4>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i> 
+                        Python fundamentals and syntax
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i> 
+                        Data structures and algorithms
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i> 
+                        Object-oriented programming
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i> 
+                        File handling and modules
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i> 
+                        Error handling and debugging
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card border-0 shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-star"></i> Features
+                </h4>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-code text-primary"></i> 
+                        Syntax highlighting code editor
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-play text-primary"></i> 
+                        Instant code execution
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-lightbulb text-primary"></i> 
+                        Hints and solutions
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-trophy text-primary"></i> 
+                        Achievement system
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-mobile-alt text-primary"></i> 
+                        Mobile-friendly design
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
